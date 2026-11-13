@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Duo Assistente Gemini",
+  "version": "0.8.0",
+  "description": "Assistente de idiomas com configuraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes por atividade e imagens opcionais.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.duolingo.com/*"
+      ],
+      "js": [
+        "settings.js",
+        "dom.js",
+        "capture.js",
+        "retry.js",
+        "content.js"
+      ]
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

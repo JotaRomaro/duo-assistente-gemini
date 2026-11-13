@@ -1,0 +1,20 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const context={};vm.runInNewContext(fs.readFileSync('extension/capture.js','utf8'),context);const capture=context.DuoCapture;
+(async()=>{
+ const parent={closest:()=>null,getClientRects:()=>[1],getBoundingClientRect:()=>({width:400,height:30})};
+ const node={textContent:'Can she play basketball too?',parentElement:parent};
+ const doc={createTreeWalker:()=>{let done=false;return {nextNode:()=>done?null:(done=true,node)}},createRange:()=>({selectNodeContents(){},getBoundingClientRect:()=>({left:100,top:100,right:500,bottom:130,width:400,height:30})})};
+ const root={ownerDocument:doc,querySelectorAll:()=>[],getBoundingClientRect:()=>({left:0,top:0,right:2000,bottom:1600,width:2000,height:1600})};
+ let scrolls=0;
+ const area=await capture.prepare(root,{width:1000,height:800,valid:()=>true,scroll:()=>scrolls++,wait:async()=>{}});
+ assert.equal(area.width,400);assert.equal(area.height,30);assert.equal(scrolls,0);
+ let top=900;
+ const offscreen={getBoundingClientRect:()=>({left:100,top,right:700,bottom:top+400,width:600,height:400})};
+ const scrolled=await capture.prepare(offscreen,{width:1000,height:800,valid:()=>true,scroll:(x,y)=>{scrolls++;top-=y},wait:async()=>{}});
+ assert.equal(scrolls,1);assert.equal(scrolled.y,200);assert.equal(scrolled.height,400);
+ await assert.rejects(capture.prepare(offscreen,{width:1000,height:800,valid:()=>false,scroll(){throw Error('Não deve rolar')},wait:async()=>{}}),/cancelada/);
+ let active=true;top=900;
+ await assert.rejects(capture.prepare(offscreen,{width:1000,height:800,valid:()=>active,scroll:()=>{active=false},wait:async()=>{}}),/cancelada/);
+ await assert.rejects(capture.prepare({getBoundingClientRect:()=>({width:1200,height:1000})},{width:1000,height:800,valid:()=>true,scroll(){},wait:async()=>{}}),/maior que a tela/);
+ console.log('Captura automática: ignora espaço vazio do contêiner, enquadra por rolagem, cancela e recusa conteúdo maior que a tela OK');
+})().catch(error=>{console.error(error);process.exitCode=1});
