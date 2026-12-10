@@ -205,7 +205,7 @@ class DuoTests(unittest.TestCase):
             self.assertEqual(result['answer'],expected);self.assertEqual(result['indices'],indices)
             schema=client.interactions.create.call_args.kwargs['response_format']['schema']
             self.assertNotIn('answer',schema['properties'])
-            self.assertEqual(schema['properties']['indices']['items']['enum'],list(range(len(options))))
+            self.assertEqual(schema['properties']['words']['items']['enum'],list(dict.fromkeys(options)))
             self.assertFalse(schema['additionalProperties'])
         for indices in [[0,0],[99],['1']]:
             client.interactions.create.return_value=MagicMock(status='completed',output_text=json.dumps({'supported':True,'indices':indices}))
@@ -221,7 +221,7 @@ class DuoTests(unittest.TestCase):
             result=m.ask_ai(question,'fake','gemini-3.5-flash-lite',client=client)
             self.assertEqual(result['indices'],expected);self.assertTrue(result['indicesRebuilt'])
         payload=json.loads(client.interactions.create.call_args.kwargs['input'])
-        self.assertEqual(payload['options'][8],{'index':8,'text':'Isto'})
+        self.assertEqual(payload['options'][8],'Isto')
         client.interactions.create.return_value=MagicMock(status='completed',output_text=json.dumps({'supported':True,'answer':'Isto te dá muita energia','indices':[8,3,4,12]}))
         with self.assertRaises(ValueError):m.ask_ai(question,'fake','gemini-3.5-flash-lite',client=client)
         self.assertEqual(m.indices_for_answer('a b c',['a b','a','b c']),[1,2])

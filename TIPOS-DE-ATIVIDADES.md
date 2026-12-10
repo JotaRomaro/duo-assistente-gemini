@@ -11,6 +11,7 @@ Pesquisa em 12/11/2026. Este catálogo reúne famílias descritas pelo Duolingo 
 | Escolher significado/alternativa escrita | Implementada; usuário informou funcionamento |
 | Completar uma lacuna digitando | Implementada; testes locais simulados, precisa confirmação na página real |
 | Completar uma lacuna clicando numa opção | Adicionada em 0.3.2; testes locais simulados, precisa confirmação na página real |
+| Lacunas múltiplas digitadas | Desde a 0.9.0, aceita de dois a doze campos em modelos textuais reconhecidos. Testado no Chrome com atividades simuladas. |
 | Lacunas múltiplas por cliques | Implementadas em 0.4.2 com captura de imagem; testes simulados, precisa confirmação na página real |
 | Seguir modelo gramatical com tokens | Implementado em 0.4.5 com captura e sequência de palavras; testes simulados |
 | Relacionar pares de palavras | Implementada em 0.4.3; confirmação após cada par; testes simulados, falta confirmação na página real |

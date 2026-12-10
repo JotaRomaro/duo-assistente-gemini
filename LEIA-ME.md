@@ -1,3 +1,92 @@
+# Teste Groq 1.2.0
+
+Feche o serviço antigo com Ctrl+C. Abra Iniciar-Teste-Groq.cmd e informe a chave Groq. Use a pasta extension deste pacote no Chrome e teste em Só sugerir. Texto vai para Groq sem cache, imagem para Gemini. O painel mostra provedor e tempo. Para voltar ao uso normal, feche o teste e abra Iniciar.cmd.
+
+# Extensão 1.1.12
+
+A verificação reconhece botões na área da resposta e aguarda brevemente a confirmação das palavras após mudanças visuais. Atualize a pasta extension.
+
+# Extensão 1.1.11
+
+A verificação também lê palavras renderizadas como texto dentro de lacunas identificadas. Atualize apenas extension.
+
+# Extensão 1.1.10
+
+A verificação lê as palavras selecionadas em todas as linhas da resposta. Atualize a pasta extension e recarregue no Chrome. O serviço 1.1.7 é compatível.
+
+# Extensão 1.1.9
+
+Atualize a pasta extension e recarregue no Chrome. O serviço 1.1.7 é compatível. Esta versão protege trocas de modo durante a consulta e usa os controles atuais da questão ao preencher.
+
+# Extensão 1.1.8
+
+Atualize apenas a pasta extension e recarregue no Chrome. O serviço 1.1.7 é compatível. A extensão avança para o próximo botão assim que confirma a seleção e verifica a resposta antes do envio.
+
+# Serviço 1.1.7
+
+Atualize server e reinicie Iniciar.cmd. Compatível com a extensão 1.1.6.
+
+# Duo Assistente Gemini 1.1.6
+
+Atualize a pasta extension e recarregue no Chrome. O serviço 1.1.5 é compatível.
+
+# Serviço 1.1.5
+
+Atualize a pasta server e reinicie Iniciar.cmd. O painel da extensão permanece na versão 1.1.4.
+
+# Duo Assistente Gemini 1.1.4
+
+A verificação de lacunas clicáveis confere o enunciado e os botões selecionados. Atualize a pasta extension.
+
+Se o enquadramento mudar durante a captura da mesma questão, a extensão tenta enquadrar e capturar novamente até duas vezes antes de pausar. Atualize a pasta extension.
+
+Quando o Gemini pede uma palavra ausente ou repetida, use **Tentar com tradução completa**. Para atualizar da 1.1.1, substitua apenas a pasta extension.
+
+Ao pausar o automático, o modo fica selecionado. Use **Retomar automático** para continuar. Selecionar **Preencher para conferir** inicia o preenchimento da questão visível. Para atualizar a partir da 1.1.0, basta substituir a pasta extension e recarregar no Chrome.
+
+Use **Modo de uso** para só mostrar uma sugestão, preencher para conferir ou responder e avançar automaticamente. Atividades de pares continuam pedindo confirmação explícita para preenchimento fora do modo automático.
+
+Se o botão Verificar demorar a aparecer, a extensão aguarda. Se esgotar a espera com a resposta ainda válida, **Tentar verificar novamente** permite retomar o envio da mesma questão. Sempre confira a sugestão antes de enviar.
+
+Quando o banco de palavras falhar, **Tentar com tradução completa** faz uma consulta sob demanda, mesmo com a segunda análise desligada. Se a frase couber no banco, o painel a mostra para conferência. **Copiar diagnóstico** copia a etapa, as versões identificadas e o tipo de atividade. O conteúdo do exercício e as credenciais ficam fora do diagnóstico.
+
+## Atualizar no Windows
+
+1. Encerre o serviço antigo com Ctrl+C na janela do terminal.
+2. Extraia o ZIP. Copie o conteúdo da pasta `duo-assistente-gemini` para a mesma pasta da instalação anterior e substitua os arquivos. Manter o caminho de `extension` permite que o Chrome use a instalação e as preferências existentes.
+3. Abra `Iniciar.cmd` e aguarde a janela com o botão **Copiar código**.
+4. Em `chrome://extensions`, clique em **Recarregar** no cartão da extensão e atualize a página da lição com F5.
+5. Abra o ícone da extensão. Se o código anterior continuar válido, você verá **Conectado ao serviço local · v1.1.0**. Se for solicitado, copie o código da janela do serviço e clique em **Testar e salvar conexão**.
+
+## Primeira instalação
+
+Instale Python 3.10 ou superior no Windows. Extraia o ZIP para uma pasta permanente, abra `Iniciar.cmd` e informe sua chave do Gemini na janela do serviço. O inicializador prepara as dependências na primeira execução. Nas próximas, reutiliza o ambiente quando a versão instalada corresponde à exigida pelo pacote.
+
+No Chrome 116 ou superior, abra `chrome://extensions`, ative **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a subpasta `extension` que contém `manifest.json`. Cole o código de conexão no pop-up da extensão e mantenha a janela do serviço aberta durante o uso.
+
+## Usar durante a lição
+
+- **Mostrar resposta** apresenta a sugestão. **Preencher sem enviar** permite conferir antes de clicar em Verificar. Em atividades de pares, cada clique pode confirmar um par no próprio Duolingo.
+- Em exercícios com duas a doze lacunas digitadas, o painel mostra os trechos numerados na ordem dos campos. O preenchimento exige uma resposta para cada lacuna e campos vazios e editáveis. A posição dos campos precisa estar identificável no enunciado.
+- **Parar** libera o painel durante uma consulta. Uma análise já recebida pelo serviço ou pelo Google pode terminar e consumir cota. Se houver uma consulta anterior em andamento, aguarde sua conclusão antes de tentar outra.
+- Em **Configurações de atividades**, **Economizar consultas** desmarca a revisão de traduções, a segunda análise, as novas tentativas e a prioridade de precisão. Clique em **Salvar configurações** para aplicar.
+- Para atividades com imagem, abra o ícone da extensão na aba do Duolingo e teste a captura. Durante a consulta, mantenha a atividade visível. A extensão confere a aba, a questão e o enquadramento antes de encaminhar o recorte.
+
+## Resolver problemas
+
+| Situação | O que fazer |
+|---|---|
+| Serviço local indisponível | Abra `Iniciar.cmd` da pasta extraída e confira a mensagem no terminal. |
+| Código recusado | Clique em **Copiar código** na janela do serviço em execução e teste novamente pelo ícone. |
+| Serviço incompatível ou versão antiga | Encerre o serviço antigo, abra o novo inicializador e recarregue a extensão. |
+| A atividade mudou durante o preenchimento | Confira os campos antes de enviar. Remova uma resposta parcial para pedir outra sugestão. |
+| Cota esgotada | Confira a cota do projeto associado à chave. O teste de conexão usa apenas o serviço local. |
+
+A chave pode ser alterada com `Configurar-chave.cmd`. A opção de lembrar a chave e o código persistente usam o Gerenciador de Credenciais do Windows. O serviço atende em `127.0.0.1:8765`. As sugestões podem conter erros. Escuta, avaliação de fala e pares com áudio ainda dependem de interação manual ou das opções de pulo.
+
+<details>
+<summary>Documentação histórica até a versão 0.8.0</summary>
+
 # Duo Assistente Gemini — 0.8.0
 
 ## Atualizar
@@ -168,3 +257,5 @@ Há no máximo uma consulta adicional, dentro do orçamento de tempo original de
 O teste Our app helps you get in shape by creating weekly goals. simula uma primeira sequência com palavras faltando e ordem errada, seguida da sequência O nosso app te ajuda a ficar em forma criando objetivos semanais. Também confirma que revisão incompleta bloqueia e opção desativada usa uma chamada. Passaram 24 testes do serviço e a verificação de cliques; não houve chamada real ao Gemini nesta revisão.
 
 Atualize extension e server completos e reinicie o serviço. A chave da API e o código local salvos permanecem.
+
+</details>

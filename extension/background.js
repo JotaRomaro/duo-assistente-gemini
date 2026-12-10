@@ -1,3 +1,5 @@
+importScripts('service.js');
+
 async function captureQuestion(sender,rect){
  const keys=['x','y','width','height','viewportWidth','viewportHeight'];
  if(!rect||keys.some(key=>!Number.isFinite(rect[key]))||rect.x<0||rect.y<0||rect.width<20||rect.height<20||rect.viewportWidth>10000||rect.viewportHeight>10000||rect.x+rect.width>rect.viewportWidth||rect.y+rect.height>rect.viewportHeight)throw Error('Área de captura inválida.');
@@ -21,38 +23,84 @@ async function captureQuestion(sender,rect){
   return {mime_type:'image/jpeg',data:btoa(binary)};
  }finally{bitmap.close();}
 }
-let healthCache=null;
-chrome.runtime.onMessage.addListener((message,sender,reply)=>{
-  if(!sender.tab||!sender.url?.startsWith('https://www.duolingo.com/'))return;
-  if(message.type==='openSettings'){chrome.runtime.openOptionsPage();return;}
-  if(message.type!=='solve')return;
-  (async()=>{
-    const {token,settings}=await chrome.storage.local.get(['token','settings']);
-    if(!token) throw Error('Salve o código de conexão no ícone da extensão.');
-    let service;
-    if(healthCache?.token===token&&Date.now()-healthCache.at<30000)service=healthCache.service;
-    else {
-    healthCache=null;
-    const health=await fetch('http://127.0.0.1:8765/health',{cache:'no-store',signal:AbortSignal.timeout(5000)});
-    if(!health.ok)throw Error('O serviço aberto é antigo. Feche a janela preta antiga e abra Iniciar.cmd do pacote atualizado. Depois salve o novo código de conexão.');
-    service=await health.json();
-    healthCache={token,service,at:Date.now()};
-    }
-    if(!service.capabilities?.includes('fast_answer'))throw Error('Para usar o modo rápido, feche o serviço antigo e abra Iniciar.cmd do pacote atualizado. Salve o novo código de conexão.');
-    if(service.app!=='duo-assistente-gemini'||service.protocol!==1||
-       (message.exercise.responseMode&&!service.capabilities?.includes(message.exercise.responseMode)))
-      throw Error('O serviço local não é compatível com esta atividade. Abra Iniciar.cmd da pasta atualizada e salve o novo código.');
-    if(message.exercise.structured&&!service.capabilities?.includes('structured_dom'))throw Error('O serviço aberto ainda não aceita a nova leitura do DOM. Reinicie Iniciar.cmd da pasta atualizada e salve o novo código.');
-    if(settings?.reviewTranslations!==false&&message.exercise.type==='translate'&&message.exercise.kind==='tokens'&&!message.exercise.responseMode&&!service.capabilities?.includes('translation_review'))throw Error('Reinicie Iniciar.cmd da pasta atualizada para habilitar a revisão da tradução.');
-    const exercise={...message.exercise,reviewTranslations:settings?.reviewTranslations!==false,carefulTranslation:settings?.carefulTranslation!==false,secondOpinion:settings?.secondOpinion!==false};delete exercise.image;
-    if(message.capture){
-     if(settings?.images===false)throw Error('Leitura de imagens desativada nas configurações.');
-     if(!service.capabilities?.includes('images'))throw Error('O serviço aberto ('+(service.version||'versão desconhecida')+') não aceita imagens. Feche o terminal antigo, abra Iniciar.cmd da pasta atualizada e salve o novo código de conexão.');
-     exercise.image=await captureQuestion(sender,message.capture);
-    }
-    if(message.capture){try{await chrome.tabs.sendMessage?.(sender.tab.id,{type:'imageCaptured',requestId:message.requestId});}catch{}}
-    const r=await fetch('http://127.0.0.1:8765/solve',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify(exercise),signal:AbortSignal.timeout(55000)});
-    const data=await r.json(); if(r.ok&&data.supported===false&&exercise.secondOpinion&&!service.capabilities?.includes('second_opinion'))throw Error('O serviço aberto não tem a segunda análise. Feche o terminal antigo, abra Iniciar.cmd da pasta atualizada e salve o novo código.'); if(!r.ok){if(data.retryable!==true)healthCache=null;reply({error:data.error||'Falha no serviço local.',retryable:data.retryable===true,errorCode:data.errorCode,retryAfterSeconds:data.retryAfterSeconds});return;} reply({data});
-  })().catch(e=>{healthCache=null;reply({error:e.message==='Failed to fetch'?'Abra Iniciar.cmd e mantenha o serviço funcionando.':e.message});});
+
+const requests = new Map();
+let healthCache;
+async function solve(message, sender, signal) {
+  const {token, settings = {}} = await chrome.storage.local.get(['token','settings']);
+  if (!token) throw Error('Abra o ícone da extensão para conectar o serviço local.');
+  if (!healthCache || healthCache.token !== token || Date.now() - healthCache.at >= 30000) {
+    const info = await DuoService.health(AbortSignal.any([signal, AbortSignal.timeout(5000)]));
+    healthCache = {token, info, at: Date.now()};
+  }
+  const caps = healthCache.info.capabilities;
+  const exercise = {...message.exercise, reviewTranslations:settings.reviewTranslations !== false,
+    carefulTranslation:settings.carefulTranslation !== false, secondOpinion:settings.secondOpinion !== false};
+  delete exercise.image;
+  delete exercise.sentenceRetry;
+  if (message.sentenceRetry) {
+    if (!caps.includes('sentence_retry')) return {error:'Atualize o serviço local para usar a tradução completa.',serviceVersion:healthCache.info.version};
+    exercise.sentenceRetry=true;
+  }
+  const serviceVersion=healthCache.info.version;
+  if (exercise.type === 'translate' && exercise.kind === 'tokens' && !exercise.responseMode && !caps.includes('word_labels')) {
+    healthCache = null;
+    throw Error('O serviço aberto usa o banco de palavras antigo. Feche a janela do serviço e abra Iniciar.cmd do pacote 1.0.0.');
+  }
+  const required = ['fast_answer'];
+  if (exercise.responseMode) required.push(exercise.responseMode);
+  if (exercise.structured) required.push('structured_dom');
+  if (exercise.reviewTranslations && exercise.type === 'translate' && exercise.kind === 'tokens' && !exercise.responseMode) required.push('translation_review');
+  if (message.capture) required.push('images');
+  if (required.some(name => !caps.includes(name))) throw Error('Esta atividade precisa do serviço atualizado. Feche o serviço e abra Iniciar.cmd da versão atual.');
+  signal.throwIfAborted();
+  if (message.capture) {
+    if (settings.images === false) throw Error('Leitura de imagens desativada nas configurações.');
+    exercise.image = await captureQuestion(sender, message.capture);
+    signal.throwIfAborted();
+    const confirmation = await chrome.tabs.sendMessage(sender.tab.id,
+      {type:'imageCaptured', requestId:message.requestId}, {documentId:sender.documentId});
+    if (!confirmation?.current) return {
+      error:'A atividade ou o enquadramento mudou. Peça uma nova captura.',
+      captureMoved:confirmation?.sameExercise===true,
+      serviceVersion
+    };
+  }
+  signal.throwIfAborted();
+  const response = await DuoService.request('/solve', {
+    method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + token},
+    body:JSON.stringify(exercise), signal
+  });
+  const data = await response.json().catch(() => { throw Error('Resposta inválida do serviço. Reinicie Iniciar.cmd.'); });
+  if (!response.ok) {
+    if (data.retryable !== true) healthCache = null;
+    return {serviceVersion,error:data.error || 'Falha no serviço local.', retryable:data.retryable === true,
+      errorCode:data.errorCode, retryAfterSeconds:data.retryAfterSeconds};
+  }
+  if (data.supported === false && exercise.secondOpinion && !caps.includes('second_opinion')) throw Error('Reinicie o serviço atualizado para usar a segunda análise.');
+  return {data,serviceVersion};
+}
+
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (!sender.tab || !sender.url?.startsWith('https://www.duolingo.com/')) return;
+  const key = sender.documentId || sender.tab.id;
+  if (message.type === 'openSettings') { chrome.runtime.openOptionsPage(); return; }
+  if (message.type === 'cancelSolve') {
+    const pending = requests.get(key);
+    if (pending?.id === message.requestId) pending.controller.abort();
+    return;
+  }
+  if (message.type !== 'solve') return;
+  requests.get(key)?.controller.abort();
+  const controller = new AbortController();
+  const entry = {id:message.requestId, controller};
+  requests.set(key, entry);
+  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(55000)]);
+  solve(message, sender, signal).then(reply, error => {
+    healthCache = null;
+    reply({error:controller.signal.aborted ? 'Consulta interrompida.' : DuoService.message(error)});
+  }).finally(() => {
+    if (requests.get(key) === entry) requests.delete(key);
+  });
   return true;
 });

@@ -1,18 +1,13 @@
-# Credentials and local configuration
-.env
-.env.*
-!.env.example
-*.key
-*.pem
-credentials.json
-token.json
-# Environments and generated files
-.venv/
-venv/
 __pycache__/
 *.py[cod]
-node_modules/
-*.log
-*.zip
-.DS_Store
-Thumbs.db
+.venv/
+.env
+.env.*
+.qa/
+.work-lib/
+/duo-assistente-gemini-*/
+/duo-assistente-gemini-*.zip
+/resultado-comparacao-apis.txt
+
+.duo-git/
+*.bundle

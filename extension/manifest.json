@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Duo Assistente Gemini",
-  "version": "0.8.0",
-  "description": "Assistente de idiomas com configuraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes por atividade e imagens opcionais.",
+  "version": "1.2.0",
+  "description": "Sugestões do Gemini para atividades de idiomas no Duolingo, com revisão de traduções e preenchimento pelo navegador.",
   "permissions": [
     "storage",
     "activeTab"
@@ -14,7 +14,13 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_title": "Duo Assistente Gemini",
+    "default_icon": {
+      "16": "icons/duo-16.png",
+      "24": "icons/duo-24.png",
+      "32": "icons/duo-32.png"
+    }
   },
   "content_scripts": [
     {
@@ -33,5 +39,13 @@
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
+  },
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/duo-16.png",
+    "24": "icons/duo-24.png",
+    "32": "icons/duo-32.png",
+    "48": "icons/duo-48.png",
+    "128": "icons/duo-128.png"
   }
 }

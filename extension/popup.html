@@ -1,3 +1,32 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Duo Assistente Gemini</title>
-<style>body{font:14px/1.5 system-ui;width:310px;padding:16px;color:#183e30}input,button{box-sizing:border-box;width:100%;padding:12px;margin:8px 0}button{background:#145b43;color:white;border:0;border-radius:9px}</style>
-<h2>Duo Assistente Gemini</h2><p>Abra Iniciar.cmd e use o botão Copiar código na janela de conexão.</p><label for="token">Código de conexão (não é a chave do Google)</label><input id="token" type="password"><button id="save">Salvar conexão</button><button id="test-capture">Ativar / testar captura nesta aba</button><button id="options">Configurações de atividades</button><p id="status" role="status"></p><script src="popup.js"></script></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duo Assistente Gemini</title>
+  <style>
+    :root{color-scheme:light dark;--surface:#fff;--ink:#183e30;--line:#b2c8bc;--accent:#145b43;--on-accent:white;--error:#92351c}
+    @media(prefers-color-scheme:dark){:root{--surface:#19261f;--ink:#e7f4ea;--line:#586c60;--accent:#a4e3ba;--on-accent:#113b28;--error:#ffb092}}
+    *{box-sizing:border-box}body{font:14px/1.5 system-ui;width:340px;margin:0;padding:20px;background:var(--surface);color:var(--ink)}
+    h1{margin:0;font-size:20px}p{margin:8px 0 14px}label{display:block;font-weight:650}
+    input,button{font:inherit;width:100%;border-radius:8px;padding:9px 10px}input{border:1px solid var(--line);margin:5px 0 8px}button{border:1px solid var(--line);color:inherit;background:transparent;cursor:pointer}
+    button:disabled{opacity:.65}#save{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:650}
+    #connection-state{margin-top:6px;font-weight:600}#connection-state[data-state="error"]{color:var(--error)}
+    .tools{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}#status:empty{display:none}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  </style>
+</head>
+<body>
+  <h1>Duo Assistente Gemini</h1>
+  <p id="connection-state" role="status">Verificando conexão…</p>
+  <p>Abra <strong>Iniciar.cmd</strong> e clique em <strong>Copiar código</strong> na janela que aparecer.</p>
+  <form id="connection">
+    <label for="token">Código de conexão</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" required maxlength="160" disabled>
+    <button id="save" disabled>Testar e salvar conexão</button>
+  </form>
+  <div class="tools">
+    <button id="test-capture">Testar captura nesta aba</button>
+    <button id="options">Configurações de atividades</button>
+  </div>
+  <p id="status" role="status"></p>
+  <script src="service.js"></script><script src="popup.js"></script>
+</body></html>
